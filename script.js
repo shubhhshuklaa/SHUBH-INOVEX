@@ -6,11 +6,21 @@ const CONTACT_EMAIL = "";
 const WHATSAPP_NUMBER = "";
 
 function updateHeader() {
-  header.classList.toggle("scrolled", window.scrollY > 12);
+  const shouldBeScrolled = window.scrollY > 12;
+  if (header.classList.contains("scrolled") !== shouldBeScrolled) {
+    header.classList.toggle("scrolled", shouldBeScrolled);
+  }
 }
 
 updateHeader();
-window.addEventListener("scroll", updateHeader, { passive: true });
+let scrollFrame = 0;
+window.addEventListener("scroll", () => {
+  if (scrollFrame) return;
+  scrollFrame = window.requestAnimationFrame(() => {
+    updateHeader();
+    scrollFrame = 0;
+  });
+}, { passive: true });
 
 function closeMenu() {
   menuToggle.setAttribute("aria-expanded", "false");
@@ -64,14 +74,35 @@ if ("IntersectionObserver" in window && !reducedMotion) {
 
 if (!reducedMotion && window.matchMedia("(pointer: fine)").matches) {
   document.querySelectorAll(".magnetic").forEach((button) => {
-    button.addEventListener("pointermove", (event) => {
-      const bounds = button.getBoundingClientRect();
-      const offsetX = (event.clientX - bounds.left - bounds.width / 2) * 0.08;
-      const offsetY = (event.clientY - bounds.top - bounds.height / 2) * 0.12;
-      button.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+    let bounds;
+    let pointerX = 0;
+    let pointerY = 0;
+    let frame = 0;
+
+    button.addEventListener("pointerenter", () => {
+      bounds = button.getBoundingClientRect();
     });
+
+    button.addEventListener("pointermove", (event) => {
+      if (!bounds) return;
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        const offsetX = (pointerX - bounds.left - bounds.width / 2) * 0.08;
+        const offsetY = (pointerY - bounds.top - bounds.height / 2) * 0.12;
+        button.style.setProperty("--magnetic-x", `${offsetX}px`);
+        button.style.setProperty("--magnetic-y", `${offsetY}px`);
+        frame = 0;
+      });
+    });
+
     button.addEventListener("pointerleave", () => {
-      button.style.transform = "";
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = 0;
+      bounds = null;
+      button.style.removeProperty("--magnetic-x");
+      button.style.removeProperty("--magnetic-y");
     });
   });
 }

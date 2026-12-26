@@ -10,8 +10,8 @@
   --ink-muted: #77817c;
   --line: #e5ebe8;
   --paper: #f7faf8;
-  --font-display: "Manrope", "DM Sans", sans-serif;
-  --font-body: "DM Sans", "Manrope", sans-serif;
+  --font-display: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-body: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --content: 1190px;
 }
 
@@ -64,6 +64,8 @@ h1, h2, h3 { font-family: var(--font-display); }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .button { min-height: 51px; display: inline-flex; align-items: center; justify-content: center; gap: 22px; padding: 0 22px; border: 1px solid transparent; border-radius: 999px; font-size: 12px; font-weight: 700; transition: transform .25s ease, background .25s ease, box-shadow .25s ease; cursor: pointer; }
 .button:hover { transform: translateY(-3px); }
+.magnetic { --magnetic-x: 0px; --magnetic-y: 0px; }
+.magnetic:hover { transform: translate3d(var(--magnetic-x), calc(var(--magnetic-y) - 3px), 0); }
 .button-dark { color: var(--white); background: var(--charcoal); box-shadow: 0 12px 25px rgba(21, 27, 25, .12); }
 .button-dark span { color: var(--mint-pale); font-size: 16px; }
 .button-dark:hover { background: #283630; box-shadow: 0 15px 30px rgba(21, 27, 25, .18); }
