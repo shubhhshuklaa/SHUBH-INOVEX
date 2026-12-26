@@ -134,12 +134,22 @@ const form = document.querySelector("#contact-form");
 const formStatus = document.querySelector("#form-status");
 const submitButton = form.querySelector('button[type="submit"]');
 const submitLabel = form.querySelector(".submit-label");
-const originalSubmitLabel = submitLabel.textContent;
 let isSubmitting = false;
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  if (isSubmitting || form.dataset.submitted === "true") return;
+if (new URLSearchParams(window.location.search).get("inquiry") === "sent") {
+  form.dataset.submitted = "true";
+  submitButton.disabled = true;
+  submitLabel.textContent = "Inquiry sent";
+  formStatus.textContent = "Thank you — FormSubmit accepted your inquiry for delivery to our team.";
+  formStatus.dataset.state = "success";
+  history.replaceState(null, "", `${window.location.pathname}#contact`);
+}
+
+form.addEventListener("submit", (event) => {
+  if (isSubmitting || form.dataset.submitted === "true") {
+    event.preventDefault();
+    return;
+  }
 
   formStatus.textContent = "";
   formStatus.dataset.state = "";
@@ -158,48 +168,11 @@ form.addEventListener("submit", async (event) => {
 
   const submissionDateTime = document.querySelector("#submission-date-time");
   submissionDateTime.value = new Date().toISOString();
-  const controller = new AbortController();
-  const timeoutId = window.setTimeout(() => controller.abort(), 20000);
   isSubmitting = true;
   submitButton.disabled = true;
   form.setAttribute("aria-busy", "true");
   submitLabel.textContent = "Sending…";
-  formStatus.textContent = "Sending your inquiry…";
-
-  try {
-    const response = await fetch("https://formsubmit.co/ajax/shubhinovex@gmail.com", {
-      method: "POST",
-      signal: controller.signal,
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(Object.fromEntries(new FormData(form))),
-    });
-    const result = await response.json();
-
-    if (!response.ok || (result.success !== true && result.success !== "true")) {
-      throw new Error(result.message || "The email service could not accept this inquiry.");
-    }
-
-    form.reset();
-    form.dataset.submitted = "true";
-    submitLabel.textContent = "Inquiry sent";
-    formStatus.textContent = "Thank you — your inquiry was accepted by our email service for delivery to the team.";
-    formStatus.dataset.state = "success";
-  } catch (error) {
-    console.error("Inquiry submission failed:", error);
-    formStatus.textContent = error.name === "AbortError"
-      ? "The email service took too long to respond. Please try again or email shubhinovex@gmail.com."
-      : "We couldn’t send your inquiry right now. Please try again or email shubhinovex@gmail.com.";
-    formStatus.dataset.state = "error";
-    submitButton.disabled = false;
-    submitLabel.textContent = originalSubmitLabel;
-  } finally {
-    window.clearTimeout(timeoutId);
-    isSubmitting = false;
-    form.setAttribute("aria-busy", "false");
-  }
+  formStatus.textContent = "Submitting your inquiry to our email service…";
 });
 
 document.querySelector("#year").textContent = new Date().getFullYear();
