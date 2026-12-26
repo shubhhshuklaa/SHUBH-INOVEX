@@ -175,4 +175,15 @@ form.addEventListener("submit", (event) => {
   formStatus.textContent = "Submitting your inquiry to our email service…";
 });
 
+window.addEventListener("pageshow", (event) => {
+  if (!event.persisted || !isSubmitting) return;
+
+  isSubmitting = false;
+  submitButton.disabled = false;
+  submitLabel.textContent = "Send your inquiry";
+  form.setAttribute("aria-busy", "false");
+  formStatus.textContent = "Submission wasn’t confirmed. Please try again or email shubhinovex@gmail.com.";
+  formStatus.dataset.state = "error";
+});
+
 document.querySelector("#year").textContent = new Date().getFullYear();
